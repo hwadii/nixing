@@ -650,6 +650,7 @@ The DWIM behaviour of this command is as follows:
   :ensure t
   :pin melpa
   :bind
+  ("M-#" . ghostel-shell-command)
   (:map project-prefix-map ("t" . ghostel-project))
   :config
   (setopt ghostel-keymap-exceptions

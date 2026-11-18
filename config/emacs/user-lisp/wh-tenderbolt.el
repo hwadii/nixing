@@ -41,7 +41,7 @@ If ARG is given, then prompt with `completing-read' for a file."
 (defun tenderbolt-run-frontend ()
   "Run the Tenderbolt frontend using pitchfork."
   (interactive)
-  (async-shell-command "mise x -- pitchfork start -f ui"))
+  (ghostel-shell-command "mise x -- pitchfork start -f ui"))
 
 ;;;###autoload
 (defun tenderbolt-run-robot (&optional arg)
