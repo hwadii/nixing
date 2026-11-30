@@ -6,61 +6,72 @@
 
 (require 'magit)
 
-(defun wh-eshell-modus-prompt-function ()
-  "Eshell prompt with colors from the current (modus-themes based) enabled theme."
-  (require 'modus-themes)
-  (modus-themes-with-colors
-    (let ((cwd (wh-pwd-shorten-dirs (wh-pwd-replace-home (eshell/pwd)) 1))
-          (branch (magit-get-current-branch))
-          (stat (magit-file-status))
-          (suffix (if (= (file-user-uid) 0) "#" ">"))
-          (nix-shell? (getenv "IN_NIX_SHELL")))
-      (format "%s%s%s%s "
-              (if nix-shell?
-                  (propertize "<nix> " 'face `(:foreground ,cyan))
-                "")
-              (propertize cwd 'face `(:weight bold :foreground ,blue-warmer))
-              (if branch
-                  (format "%s%s%s"
-                          (propertize "❙" 'face `(:foreground ,blue))
-                          (propertize (format "%s" branch) 'face `(:foreground ,blue))
-                          (propertize (if (length> stat 0) "*" "") 'face `(:weight bold :foreground ,yellow)))
-                "")
-              (if (eshell-exit-success-p)
-                  (propertize suffix 'face `(:weight bold :foreground ,yellow))
-                (propertize suffix 'face `(:weight bold :foreground ,red-cooler)))))))
+(defun wh-eshell--prompt-colors ()
+  "Return prompt colors for the current theme, or nil.
+Doric themes use the Doric palette.  Modus themes and derivatives
+such as the Ef themes use the Modus palette.  Keys are `nix', `cwd',
+`branch', `mark', and `error'."
+  (let ((theme (car custom-enabled-themes)))
+    (cond
+     ((and theme (string-prefix-p "doric-" (symbol-name theme)))
+      (require 'doric-themes)
+      (doric-themes-with-colors
+        `((nix . ,fg-cyan)
+          (cwd . ,fg-shadow-subtle)
+          (branch . ,fg-cyan)
+          (mark . ,fg-yellow)
+          (error . ,fg-red))))
+     ((require 'modus-themes nil t)
+      (modus-themes-with-colors
+        `((nix . ,cyan)
+          (cwd . ,blue-warmer)
+          (branch . ,blue)
+          (mark . ,yellow)
+          (error . ,red-cooler)))))))
 
-(defun wh-eshell-modus-prompt-hook ()
-  "Hook to set `eshell-prompt-function' to `wh-eshell-modus-prompt-function'."
-  (customize-set-variable 'eshell-prompt-function #'wh-eshell-modus-prompt-function))
+(defun wh-eshell--color (colors key)
+  "Return KEY from COLORS, or `unspecified'."
+  (or (alist-get key colors) 'unspecified))
 
-(defun wh-eshell-doric-prompt-function ()
-  "Eshell prompt with colors from the current (doric-themes based) enabled theme."
-  (require 'doric-themes)
-  (doric-themes-with-colors
-    (let ((cwd (wh-pwd-shorten-dirs (wh-pwd-replace-home (eshell/pwd)) 1))
-          (branch (magit-get-current-branch))
-          (stat (magit-file-status))
-          (suffix (if (= (file-user-uid) 0) "#" ">"))
-          (nix-shell? (getenv "IN_NIX_SHELL")))
-      (format "%s%s%s%s "
-              (if nix-shell?
-                  (propertize "<nix> " 'face `(:foreground ,fg-cyan))
-                "")
-              (propertize cwd 'face `(:weight bold :foreground ,fg-shadow-subtle))
-              (if branch
-                  (format "%s%s%s"
-                          (propertize "❙" 'face `(:foreground ,fg-cyan))
-                          (propertize (format "%s" branch) 'face `(:foreground ,fg-cyan))
-                          (propertize (if (length> stat 0) "*" "") 'face `(:weight bold :foreground ,fg-yellow)))
-                "")
-              (if (eshell-exit-success-p)
-                  (propertize suffix 'face `(:weight bold :foreground ,fg-yellow))
-                (propertize suffix 'face `(:weight bold :foreground ,fg-red)))))))
+(defun wh-eshell--branch (branch dirty branch-color mark-color)
+  "Return \" (BRANCH)\" or \" (BRANCH*)\" when BRANCH is non-nil.
+Parentheses wrap the branch name and, when DIRTY, the asterisk.
+BRANCH-COLOR faces the name and parentheses; MARK-COLOR faces the asterisk."
+  (when branch
+    (let ((face `(:foreground ,branch-color)))
+      (concat " "
+              (propertize "(" 'face face)
+              (propertize branch 'face face)
+              (when dirty
+                (propertize "*" 'face `(:weight bold :foreground ,mark-color)))
+              (propertize ")" 'face face)))))
 
-(defun wh-eshell-doric-prompt-hook ()
-  "Hook to set `eshell-prompt-function' to `wh-eshell-doric-prompt-function'."
-  (customize-set-variable 'eshell-prompt-function #'wh-eshell-doric-prompt-function))
+(defun wh-eshell-prompt-function ()
+  "Eshell prompt colored from the current Doric or Modus-family theme.
+Looks like \"<nix> ~/p (branch*) >\"."
+  (let* ((colors (wh-eshell--prompt-colors))
+         (cwd (wh-pwd-shorten-dirs (wh-pwd-replace-home (eshell/pwd)) 1))
+         (branch (magit-get-current-branch))
+         (dirty (and branch (length> (magit-file-status) 0)))
+         (suffix (if (= (file-user-uid) 0) "#" ">"))
+         (nix-shell? (getenv "IN_NIX_SHELL"))
+         (mark (wh-eshell--color colors 'mark)))
+    (format "%s%s%s%s "
+            (if nix-shell?
+                (propertize "<nix> " 'face `(:foreground ,(wh-eshell--color colors 'nix)))
+              "")
+            (propertize cwd 'face `(:weight bold :foreground ,(wh-eshell--color colors 'cwd)))
+            (or (wh-eshell--branch branch dirty
+                                   (wh-eshell--color colors 'branch)
+                                   mark)
+                "")
+            (propertize suffix 'face
+                        `(:weight bold :foreground
+                          ,(if (eshell-exit-success-p)
+                               mark
+                             (wh-eshell--color colors 'error)))))))
+
+(setq eshell-prompt-function #'wh-eshell-prompt-function)
 
 (provide 'wh-eshell)
 
