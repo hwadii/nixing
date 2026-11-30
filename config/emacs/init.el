@@ -691,13 +691,6 @@ The DWIM behaviour of this command is as follows:
   (which-key-idle-delay 10000.1)
   (which-key-idle-secondary-delay 0.05)
   :config (which-key-mode))
-(use-package ansi-color
-  :ensure nil
-  :hook (compilation-filter . ansi-color-compilation-filter)
-  :config
-  (defun wh-ansi-apply-color-on-buffer ()
-    (interactive)
-    (ansi-color-apply-on-region (point-min) (point-max) 'replace)))
 (use-package compile
   :ensure nil
   :custom
@@ -813,7 +806,7 @@ is reused."
   :ensure t)
 (use-package au-themes
   :after modus-themes
-  :vc (:url "https://github.com/szymonwilczek/au-themes" :rev :newest))
+  :pin nongnu)
 (use-package envrc
   :ensure t
   :hook (after-init . envrc-global-mode)
@@ -992,8 +985,6 @@ is reused."
   :bind (:map wh-map ("g" . git-link-dispatch)))
 (use-package modus-themes
   :ensure t
-  :hook
-  (modus-themes-post-load . wh-eshell-modus-prompt-hook)
   :init
   (modus-themes-include-derivatives-mode)
   :custom
@@ -1137,8 +1128,7 @@ is reused."
   :if (eq system-type 'darwin)
   :config (ns-auto-titlebar-mode))
 (use-package doric-themes
-  :ensure t
-  :hook (doric-themes-post-load . wh-eshell-doric-prompt-hook))
+  :ensure t)
 (use-package posframe
   :ensure t
   :pin gnu)
@@ -1146,6 +1136,7 @@ is reused."
   :ensure t)
 (use-package python
   :ensure nil
+  :interpreter ("uv" . python-ts-mode)
   :custom
   (python-indent-guess-indent-offset-verbose nil))
 (use-package css-mode
