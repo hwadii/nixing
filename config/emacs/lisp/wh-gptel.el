@@ -7,7 +7,15 @@
 (use-package gptel
   :ensure t
   :bind ((:map wh-map ("l" . gptel-menu)))
+  :custom
+  (gptel-default-mode 'org-mode)
   :config
+  (defvar wh-gptel-xai
+    (gptel-make-xai "xAI"
+        :stream t
+        :models '(grok-4.7 grok-4.6 grok-4.5 grok-4.3)
+        :key #'gptel-api-key-from-auth-source)
+    "xAI backend for gptel.")
   (defvar wh-gptel-mistral
     (gptel-make-openai "Mistral"
       :host "api.mistral.ai"
@@ -20,18 +28,12 @@
                 mistral-large-latest   ; strongest general model
                 codestral-latest))     ; code-focused
     "Mistral backend for gptel.")
-  :custom
-  (gptel-default-mode 'org-mode)
+  (setq gptel-backend wh-gptel-xai
+        gptel-model 'grok-4.7))
 
-  ;; Make Mistral the default, starting on the cheap model.
-  (setq gptel-backend wh-gptel-mistral
-        gptel-model 'mistral-small-latest))
-
-;; Optional: keep an offline fallback next to it (uncomment if you run Ollama).
-;; (gptel-make-ollama "Ollama"
-;;   :host "localhost:11434"
-;;   :stream t
-;;   :models '(qwen2.5-coder:7b))
+(use-package gptel-agent
+  :ensure t
+  :config (gptel-agent-update))
 
 (provide 'wh-gptel)
 
