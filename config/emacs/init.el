@@ -1190,8 +1190,8 @@ is reused."
       :default-height 130
       :fixed-pitch-height 130
       :variable-pitch-height 140))))
-(set-fontset-font t nil "Source Code Pro" nil 'append)
-(set-fontset-font t nil "Font Awesome 7 Free" nil 'append)
+(set-fontset-font t nil "JuliaMono" nil 'append)
+(set-fontset-font t 'symbol "JuliaMono" nil 'prepend)
 (set-fontset-font t nil "Symbols Nerd Font" nil 'append)
 
 ;;; LSP
