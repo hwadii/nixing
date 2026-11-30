@@ -38,6 +38,27 @@ If ARG is given, then prompt with `completing-read' for a file."
                "yarn test"))))
 
 ;;;###autoload
+(defun tenderbolt-test-backend (&optional arg)
+  "Run the Tenderbolt backend tests with `tb test'.
+If ARG is given, then prompt with `completing-read' for a test file."
+  (interactive "P")
+  (let* ((pr (project-current t))
+         (root (project-root pr))
+         (default-directory (file-name-concat root "backend/"))
+         (files (seq-filter (lambda (f)
+                              (and (file-in-directory-p f default-directory)
+                                   (string-match-p "/test_[^/]*\\.py\\'" f)))
+                            (project-files pr)))
+         (compilation-buffer-name-function (lambda (_) "*tenderbolt: pytest*")))
+    (compile (if arg
+                 (format "tb test %s"
+                         (shell-quote-argument
+                          (file-relative-name
+                           (funcall project-read-file-name-function "Select file to test" files nil 'file-name-history)
+                           default-directory)))
+               "tb test"))))
+
+;;;###autoload
 (defun tenderbolt-run-frontend ()
   "Run the Tenderbolt frontend using pitchfork."
   (interactive)
@@ -45,19 +66,11 @@ If ARG is given, then prompt with `completing-read' for a file."
 
 ;;;###autoload
 (defun tenderbolt-run-robot (&optional arg)
-  "Run a robot session within Tenderbolt.
-Pop to the existing session if there is one, otherwise create one.
-If ARG is passed, create a new buffer."
+  "Run a robot session in the current project.
+See `wh-run-robot'.  ARG is passed through."
   (interactive "P")
-  (let* ((proj (project-current t))
-         (default-directory (project-root proj))
-         (name "*robot: tenderbolt*")
-         (existing (get-buffer name)))
-    (if (and existing (not arg))
-        (pop-to-buffer-same-window existing)
-      (let ((buf (generate-new-buffer name)))
-        (ghostel-exec buf "mise" '("x" "--" "claude"))
-        (pop-to-buffer-same-window buf)))))
+  (require 'wh-robot)
+  (wh-run-robot arg))
 
 (defvar tenderbolt-go-robot-history nil
   "History for `tenderbolt-go-robot'.")
@@ -98,7 +111,7 @@ If a session already exists, pop to its buffer."
          (existing (get-buffer name)))
     (unless existing
       (let ((buf (get-buffer-create name)))
-        (ghostel-exec buf "make" '("shell"))))
+        (ghostel-exec buf "tb" '("shell"))))
     (pop-to-buffer-same-window name)))
 
 ;;;###autoload
@@ -125,7 +138,8 @@ If a session already exists, pop to its buffer."
     ("b" "Interactive" tenderbolt-run-robot)
     ("g" "Prompt" tenderbolt-go-robot)]
    ["Backend"
-    ("s" "Django Shell" tenderbolt-run-django-shell)]
+    ("s" "Django Shell" tenderbolt-run-django-shell)
+    ("T" "Tests" tenderbolt-test-backend)]
    ["Frontend"
     ("r" "Run" tenderbolt-run-frontend)
     ("t" "Tests" tenderbolt-test-frontend)
