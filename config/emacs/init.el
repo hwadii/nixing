@@ -1081,6 +1081,8 @@ is reused."
 (use-package nix-ts-mode
   :mode "\\.nix\\'"
   :ensure t)
+(use-package gleam-ts-mode
+  :ensure t)
 (use-package substitute
   :ensure t
   :config
