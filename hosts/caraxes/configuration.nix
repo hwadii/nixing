@@ -66,23 +66,23 @@
     variant = "compose:ralt";
   };
 
-  services.greetd = {
-    enable = true;
-    settings = {
-      default_session = {
-        command = "${pkgs.cage}/bin/cage -s -- ${pkgs.gtkgreet}/bin/gtkgreet";
-        user = "greeter";
-      };
-    };
+  services.displayManager.sddm.enable = true;
+  services.desktopManager.plasma6.enable = true;
+  programs.kde-pim.enable = false;
+  services.orca.enable = false;
+
+  # System-wide KDE default (/etc/xdg), still overridable in System Settings.
+  environment.etc."xdg/kcminputrc".text = ''
+    [Mouse]
+    cursorTheme=Adwaita
+    cursorSize=24
+  '';
+  services.displayManager.sddm.settings.Theme = {
+    CursorTheme = "Adwaita";
+    CursorSize = 24;
   };
 
-  environment.etc."greetd/environments".text = ''
-    ${pkgs.niri}/bin/niri-session
-  '';
-
-  systemd.user.services.niri.enableDefaultPath = false;
-
-  programs.niri.enable = true;
+  xdg.directories.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.wadii = {
@@ -109,6 +109,7 @@
     curl
     fish
     man-pages
+    adwaita-icon-theme
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
@@ -136,8 +137,6 @@
     alsa.support32Bit = true;
     pulse.enable = true;
   };
-
-  services.udisks2.enable = true;
 
   security.rtkit.enable = true;
 

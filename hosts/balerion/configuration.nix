@@ -21,6 +21,7 @@
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.bootCounting.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking.hostName = "balerion"; # Define your hostname.

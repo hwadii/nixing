@@ -8,22 +8,7 @@
 
   home.username = "wadii";
   home.homeDirectory = "/home/wadii";
-  home.pointerCursor.gtk.enable = true;
-  home.pointerCursor = {
-    name = "Adwaita";
-    package = pkgs.adwaita-icon-theme;
-    size = 24;
-  };
-
-  home.sessionVariables = {
-    SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/gnupg/S.gpg-agent.ssh";
-    XDG_CACHE_HOME = "$HOME/.cache";
-    XDG_CONFIG_HOME = "$HOME/.config";
-    XDG_DATA_HOME = "$HOME/.local/share";
-    XDG_STATE_HOME = "$HOME/.local/state";
-
-    GOPATH = "$HOME/.local/share/go";
-  };
+  home.sessionVariables.GOPATH = "$HOME/.local/share/go";
 
   xdg.userDirs = {
     enable = true;
@@ -53,14 +38,10 @@
     mpv
     nixfmt
     nixfmt-tree
-    pavucontrol
-    playerctl
     qbittorrent
     ripgrep
     spotify
     unzip
-    wl-clipboard
-    wmenu
     xdg-user-dirs
     xdg-utils
     zathura
