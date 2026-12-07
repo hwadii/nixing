@@ -228,6 +228,8 @@
   :ensure t
   :config
   (add-to-list 'nerd-icons-mode-icon-alist '(ghostel-mode nerd-icons-mdicon "nf-md-ghost" :face nerd-icons-purple))
+  (add-to-list 'nerd-icons-mode-icon-alist '(gleam-ts-mode nerd-icons-devicon "nf-dev-gleam" :face nerd-icons-pink))
+  (add-to-list 'nerd-icons-extension-icon-alist '("gleam" nerd-icons-devicon "nf-dev-gleam" :face nerd-icons-pink))
   :custom
   (nerd-icons-font-family "Symbols Nerd Font Mono"))
 (use-package nerd-icons-dired
@@ -941,6 +943,8 @@ is reused."
   ("M-s M-d" . consult-fd)
   ("M-s M-r" . consult-ripgrep)
   ("M-s M-l" . consult-line)
+  ("M-g M-r" . consult-grep-match)
+  (:map isearch-mode-map ("M-s l" . consult-line))
   :init
   (setq register-preview-delay 0.5
         register-preview-function #'consult-register-format)
@@ -1148,6 +1152,8 @@ is reused."
 (use-package typescript-ts-mode
   :ensure nil
   :mode ("\\.[cm]ts\\'" . typescript-ts-mode-maybe))
+(use-package gleam-ts-mode
+  :ensure t)
 (use-package tempel
   :ensure t
   :bind ("M-*" . tempel-complete))
