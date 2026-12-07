@@ -71,17 +71,6 @@
   programs.kde-pim.enable = false;
   services.orca.enable = false;
 
-  # System-wide KDE default (/etc/xdg), still overridable in System Settings.
-  environment.etc."xdg/kcminputrc".text = ''
-    [Mouse]
-    cursorTheme=Adwaita
-    cursorSize=24
-  '';
-  services.displayManager.sddm.settings.Theme = {
-    CursorTheme = "Adwaita";
-    CursorSize = 24;
-  };
-
   xdg.directories.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
@@ -120,11 +109,31 @@
     enableSSHSupport = true;
   };
 
-  programs.ssh.extraConfig = ''
-    AddKeysToAgent yes
-    IdentitiesOnly yes
-    IdentityFile ~/.ssh/caraxes
-  '';
+  programs.ssh.hosts = {
+    exondation = {
+      order = 100;
+      User = "wadii";
+      HostName = "65.108.216.101";
+      ForwardAgent = true;
+    };
+    github = {
+      order = 200;
+      HostName = "github.com";
+      User = "git";
+      ForwardAgent = true;
+    };
+    balerion = {
+      order = 300;
+      User = "wadii";
+      ForwardAgent = true;
+    };
+    "*" = {
+      order = 2000;
+      AddKeysToAgent = true;
+      IdentitiesOnly = true;
+      IdentityFile = "~/.ssh/caraxes";
+    };
+  };
 
   # Enable the OpenSSH daemon.
   services.openssh.enable = true;
