@@ -460,7 +460,8 @@ The DWIM behaviour of this command is as follows:
   :ensure t
   :custom
   (markdown-command "pandoc")
-  (markdown-fontify-code-blocks-natively nil))
+  (markdown-fontify-code-blocks-natively nil)
+  (markdown-xhtml-header-content "<meta name=\"color-scheme\" content=\"light dark\">"))
 (use-package rainbow-delimiters
   :ensure t
   :hook ((emacs-lisp-mode ielm-mode lisp-interaction-mode lisp-mode) . rainbow-delimiters-mode))
