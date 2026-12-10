@@ -103,6 +103,9 @@
   (custom-file (no-littering-expand-etc-file-name "custom.el"))
   :config
   (no-littering-theme-backups))
+(use-package elisp-mode
+  :ensure nil
+  :custom (elisp-fontify-semantically t))
 (use-package package
   :ensure nil
   :bind
@@ -299,8 +302,8 @@
   :init (minibuffer-depth-indicate-mode 1))
 (use-package emacs
   :config
-(defun wh-simple-keyboard-quit-dwim ()
-  "Do-What-I-Mean behaviour for a general `keyboard-quit'.
+  (defun wh-simple-keyboard-quit-dwim ()
+    "Do-What-I-Mean behaviour for a general `keyboard-quit'.
 
 The generic `keyboard-quit' does not do the expected thing when
 the minibuffer is open.  Whereas we want it to close the
@@ -312,16 +315,18 @@ The DWIM behaviour of this command is as follows:
 - When a minibuffer is open, but not focused, close the minibuffer.
 - When the Completions buffer is selected, close it.
 - In every other case use the regular `keyboard-quit'."
-  (interactive)
-  (cond
-   ((region-active-p)
-    (keyboard-quit))
-   ((derived-mode-p 'completion-list-mode)
-    (delete-completion-window))
-   ((> (minibuffer-depth) 0)
-    (abort-recursive-edit))
-   (t
-    (keyboard-quit))))
+    (interactive)
+    (cond
+     ((region-active-p)
+      (keyboard-quit))
+     ((derived-mode-p 'completion-list-mode)
+      (delete-completion-window))
+     ((> (minibuffer-depth) 0)
+      (abort-recursive-edit))
+     (t
+      (keyboard-quit))))
+  (dolist (bind '("C-<wheel-down>" "C-<wheel-up>" "C-<mouse-4>" "C-<mouse-5>"))
+    (define-key global-map (kbd bind) nil))
   :init
   (add-hook 'minibuffer-setup-hook #'cursor-intangible-mode)
   (add-hook 'after-save-hook
@@ -1204,7 +1209,8 @@ is reused."
   (eglot-confirm-server-edits nil)
   (eglot-extend-to-xref t)
   (eglot-connection-timeout 60)
-  (eglot-code-action-indications '(eldoc-hint))
+  (eglot-code-action-indications '(eldoc-hint mode-line))
+  (eglot-code-action-indicator "✓")
   (eglot-documentation-renderer #'markdown-ts-view-mode)
   :bind
   ("C-c l c" . eglot-reconnect)
@@ -1216,7 +1222,11 @@ is reused."
   ("C-c l o" . eglot-code-action-organize-imports)
   ("C-c l m" . flymake-show-buffer-diagnostics)
   ("C-c l x" . eglot-reconnect)
+  :hook
+  (eglot-managed-mode . wh-disable-eglot-semantic-tokens)
   :config
+  (defun wh-disable-eglot-semantic-tokens ()
+    (eglot-semantic-tokens-mode -1))
   (add-to-list 'eglot-server-programs '((ruby-mode ruby-ts-mode) . ("ruby-lsp")))
   (add-to-list 'eglot-server-programs '(scala-ts-mode . ("metals")) t)
   (add-to-list 'eglot-server-programs '(zig-ts-mode . ("zls")) t)
