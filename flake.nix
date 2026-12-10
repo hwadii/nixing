@@ -12,6 +12,10 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -20,6 +24,7 @@
       nixpkgs-unstable,
       home-manager,
       disko,
+      nixos-hardware,
       ...
     }:
     let
@@ -33,6 +38,25 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/caraxes/configuration.nix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.users.wadii = {
+              imports = [ ./modules ];
+            };
+            home-manager.extraSpecialArgs = { inherit pkgs-unstable; };
+          }
+        ];
+      };
+
+      nixosConfigurations.sheepstealer = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs; };
+        modules = [
+          disko.nixosModules.disko
+          nixos-hardware.nixosModules.framework-intel-core-ultra-series3
+          ./hosts/sheepstealer/configuration.nix
           home-manager.nixosModules.home-manager
           {
             home-manager.useGlobalPkgs = true;
