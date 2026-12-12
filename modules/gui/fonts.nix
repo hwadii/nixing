@@ -5,8 +5,8 @@
     adwaita-fonts
     atkinson-hyperlegible-mono
     atkinson-hyperlegible-next
-    maple-mono.Normal-Variable
-    maple-mono.NormalNL-OTF
+    ibm-plex
+    nerd-fonts.dejavu-sans-mono
     newcomputermodern
     source-code-pro
     source-sans-pro

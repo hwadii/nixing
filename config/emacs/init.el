@@ -1190,7 +1190,7 @@ is reused."
       :fixed-pitch-weight regular
       :variable-pitch-family "Work Sans"
       :variable-pitch-weight regular
-      :variable-pitch-height 110)
+      :variable-pitch-height 120)
      (macos
       :default-height 130
       :fixed-pitch-height 130

@@ -63,7 +63,7 @@
   # Configure keymap in X11
   services.xserver.xkb = {
     layout = "us";
-    variant = "compose:ralt";
+    options = "";
   };
 
   services.displayManager.sddm.enable = true;
@@ -97,7 +97,6 @@
     curl
     fish
     man-pages
-    adwaita-icon-theme
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
