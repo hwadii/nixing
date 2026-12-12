@@ -1181,7 +1181,7 @@ is reused."
   :custom
   (fontaine-presets
    '((t
-      :default-family "IBM Plex Mono Tight"
+      :default-family "DejaVuSansM Nerd Font"
       :default-height 100
       :default-weight regular
       :default-width normal
@@ -1190,12 +1190,11 @@ is reused."
       :variable-pitch-weight regular
       :variable-pitch-height 110)
      (macos
-      :default-family "IBM Plex Mono Tight"
       :default-height 130
       :fixed-pitch-height 130
       :variable-pitch-height 140))))
-(set-fontset-font t nil "IBM Plex Mono Tight" nil 'append)
-(set-fontset-font t 'symbol "IBM Plex Mono Tight" nil 'prepend)
+(set-fontset-font t nil "DejaVuSansM Nerd Font" nil 'append)
+(set-fontset-font t 'symbol "DejaVuSansM Nerd Font" nil 'prepend)
 (set-fontset-font t nil "Symbols Nerd Font" nil 'append)
 
 ;;; LSP
