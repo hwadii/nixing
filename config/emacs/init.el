@@ -1184,7 +1184,7 @@ is reused."
   (fontaine-presets
    '((t
       :default-family "DejaVuSansM Nerd Font"
-      :default-height 100
+      :default-height 110
       :default-weight regular
       :default-width normal
       :fixed-pitch-weight regular

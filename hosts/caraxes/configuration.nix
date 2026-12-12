@@ -21,6 +21,8 @@
     efi.canTouchEfiVariables = true;
   };
 
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
   networking.hostName = "caraxes"; # Define your hostname.
 
   # Configure network proxy if necessary
